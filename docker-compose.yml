@@ -1,0 +1,143 @@
+# Phase 1 Infrastructure (Weeks 1-2)
+# Intentionally lightweight: Kafka, RabbitMQ, etcd (Week 3-4) and Cassandra (Week 6) come later.
+
+services:
+  # 1. PostgreSQL + pgvector: ACID data (users, wallets, orders, payments) + Week 5 AI embeddings
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: finops-postgres
+    environment:
+      POSTGRES_DB: finops
+      POSTGRES_USER: finops
+      POSTGRES_PASSWORD: finops_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finops -d finops"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. MongoDB: Flexible product catalog documents (different attributes per category)
+  mongodb:
+    image: mongo:7
+    container_name: finops-mongodb
+    environment:
+      MONGO_INITDB_DATABASE: finops_catalog
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 3. Redis: Shopping carts, product cache, rate limiter, idempotency keys
+  redis:
+    image: redis:7-alpine
+    container_name: finops-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 4. Elasticsearch: Full-text fuzzy product search & autocomplete
+  elasticsearch:
+    image: elasticsearch:8.17.0
+    container_name: finops-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false # Local dev only - never disable in production
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m" # Cap JVM heap to stay laptop-friendly
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Web UIs (Admin Interfaces for Local Development)
+  # Note: Inside Docker, UIs reach databases by SERVICE NAME (postgres, mongodb,
+  # redis, elasticsearch) — NOT localhost!
+  # ---------------------------------------------------------------------------
+
+  # UI for PostgreSQL -> http://localhost:5050
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: finops-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@finops.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # UI for MongoDB -> http://localhost:8081
+  mongo-express:
+    image: mongo-express:latest
+    container_name: finops-mongo-express
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017/
+      ME_CONFIG_BASICAUTH: "false" # Local dev only — skips extra browser login prompt
+    ports:
+      - "8081:8081"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  # UI for Redis -> http://localhost:5540
+  redis-insight:
+    image: redis/redisinsight:latest
+    container_name: finops-redis-insight
+    environment:
+      RI_REDIS_HOST: redis
+      RI_REDIS_PORT: "6379"
+      RI_REDIS_ALIAS: FinOps Redis
+      RI_ACCEPT_TERMS_AND_CONDITIONS: "true"
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight_data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # UI for Elasticsearch -> http://localhost:5601 (matches ES 8.17.0)
+  kibana:
+    image: kibana:8.17.0
+    container_name: finops-kibana
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      SERVER_PORT: "5601"
+      NODE_OPTIONS: "--max-old-space-size=512" # Keep RAM usage laptop-friendly
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
+  es_data:
+  pgadmin_data:
+  redisinsight_data:
