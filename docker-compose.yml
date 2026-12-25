@@ -15,7 +15,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U settlecart -d settlecart"]
+      test: [ "CMD-SHELL", "pg_isready -U settlecart -d settlecart" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -31,7 +31,7 @@ services:
     volumes:
       - mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -40,20 +40,20 @@ services:
   redis:
     image: redis:7-alpine
     container_name: settlecart-redis
-    command: ["redis-server", "--appendonly", "yes"]
+    command: [ "redis-server", "--appendonly", "yes" ]
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
 
   # 4. Elasticsearch: Full-text fuzzy product search & autocomplete
   elasticsearch:
-    image: elasticsearch:8.17.0
+    image: elasticsearch:9.5.7
     container_name: settlecart-elasticsearch
     environment:
       - discovery.type=single-node
@@ -64,10 +64,11 @@ services:
     volumes:
       - es_data:/usr/share/elasticsearch/data
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      test: [ "CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1" ]
       interval: 15s
       timeout: 5s
       retries: 10
+      start_period: 60s
 
   # ---------------------------------------------------------------------------
   # Web UIs (Admin Interfaces for Local Development)
@@ -120,9 +121,9 @@ services:
       redis:
         condition: service_healthy
 
-  # UI for Elasticsearch -> http://localhost:5601 (matches ES 8.17.0)
+  # UI for Elasticsearch -> http://localhost:5601 (matches ES 9.5.7)
   kibana:
-    image: kibana:8.17.0
+    image: kibana:9.5.7
     container_name: settlecart-kibana
     environment:
       ELASTICSEARCH_HOSTS: http://elasticsearch:9200

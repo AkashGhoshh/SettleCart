@@ -1,3 +1,51 @@
 spring:
   application:
-    name: FinOps
+    name: SettleCart
+
+  # 1. PostgreSQL (ACID data: users, wallets, ledger, orders, inventory)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/settlecart
+    username: settlecart
+    password: settlecart_dev_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update # Learning only — swap for Flyway in production
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # 2. MongoDB (Spring Boot 4 uses spring.mongodb.*)
+  mongodb:
+    uri: mongodb://localhost:27017/settlecart_catalog
+
+  # 3. Redis (Carts, cache-aside, rate limits, idempotency)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 5s
+
+  # 4. Elasticsearch (Fuzzy search & autocomplete)
+  elasticsearch:
+    uris:
+      - http://localhost:9200
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
