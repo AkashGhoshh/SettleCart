@@ -1,13 +1,13 @@
-package com.java.FinOps;
+package com.java.settlecart;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class FinOpsApplication {
+public class SettleCartApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(FinOpsApplication.class, args);
+		SpringApplication.run(SettleCartApplication.class, args);
 	}
 
 }

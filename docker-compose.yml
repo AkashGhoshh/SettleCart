@@ -1,21 +1,21 @@
-# Phase 1 Infrastructure (Weeks 1-2)
-# Intentionally lightweight: Kafka, RabbitMQ, etcd (Week 3-4) and Cassandra (Week 6) come later.
+# Local Core Infrastructure
+# Lightweight setup: Kafka, RabbitMQ, etcd, and Cassandra will be added step by step later.
 
 services:
-  # 1. PostgreSQL + pgvector: ACID data (users, wallets, orders, payments) + Week 5 AI embeddings
+  # 1. PostgreSQL + pgvector: ACID data (users, wallets, ledger, orders, payments) + AI embeddings
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: finops-postgres
+    container_name: settlecart-postgres
     environment:
-      POSTGRES_DB: finops
-      POSTGRES_USER: finops
-      POSTGRES_PASSWORD: finops_dev_password
+      POSTGRES_DB: settlecart
+      POSTGRES_USER: settlecart
+      POSTGRES_PASSWORD: settlecart_dev_password
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U finops -d finops"]
+      test: ["CMD-SHELL", "pg_isready -U settlecart -d settlecart"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -23,9 +23,9 @@ services:
   # 2. MongoDB: Flexible product catalog documents (different attributes per category)
   mongodb:
     image: mongo:7
-    container_name: finops-mongodb
+    container_name: settlecart-mongodb
     environment:
-      MONGO_INITDB_DATABASE: finops_catalog
+      MONGO_INITDB_DATABASE: settlecart_catalog
     ports:
       - "27017:27017"
     volumes:
@@ -39,7 +39,7 @@ services:
   # 3. Redis: Shopping carts, product cache, rate limiter, idempotency keys
   redis:
     image: redis:7-alpine
-    container_name: finops-redis
+    container_name: settlecart-redis
     command: ["redis-server", "--appendonly", "yes"]
     ports:
       - "6379:6379"
@@ -54,7 +54,7 @@ services:
   # 4. Elasticsearch: Full-text fuzzy product search & autocomplete
   elasticsearch:
     image: elasticsearch:8.17.0
-    container_name: finops-elasticsearch
+    container_name: settlecart-elasticsearch
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false # Local dev only - never disable in production
@@ -78,9 +78,9 @@ services:
   # UI for PostgreSQL -> http://localhost:5050
   pgadmin:
     image: dpage/pgadmin4:latest
-    container_name: finops-pgadmin
+    container_name: settlecart-pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@finops.com
+      PGADMIN_DEFAULT_EMAIL: admin@settlecart.com
       PGADMIN_DEFAULT_PASSWORD: admin
     ports:
       - "5050:80"
@@ -93,7 +93,7 @@ services:
   # UI for MongoDB -> http://localhost:8081
   mongo-express:
     image: mongo-express:latest
-    container_name: finops-mongo-express
+    container_name: settlecart-mongo-express
     environment:
       ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017/
       ME_CONFIG_BASICAUTH: "false" # Local dev only — skips extra browser login prompt
@@ -106,11 +106,11 @@ services:
   # UI for Redis -> http://localhost:5540
   redis-insight:
     image: redis/redisinsight:latest
-    container_name: finops-redis-insight
+    container_name: settlecart-redis-insight
     environment:
       RI_REDIS_HOST: redis
       RI_REDIS_PORT: "6379"
-      RI_REDIS_ALIAS: FinOps Redis
+      RI_REDIS_ALIAS: SettleCart Redis
       RI_ACCEPT_TERMS_AND_CONDITIONS: "true"
     ports:
       - "5540:5540"
@@ -123,7 +123,7 @@ services:
   # UI for Elasticsearch -> http://localhost:5601 (matches ES 8.17.0)
   kibana:
     image: kibana:8.17.0
-    container_name: finops-kibana
+    container_name: settlecart-kibana
     environment:
       ELASTICSEARCH_HOSTS: http://elasticsearch:9200
       SERVER_PORT: "5601"

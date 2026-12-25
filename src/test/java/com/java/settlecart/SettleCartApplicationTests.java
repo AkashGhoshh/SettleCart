@@ -1,10 +1,10 @@
-package com.java.FinOps;
+package com.java.settlecart;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class FinOpsApplicationTests {
+class SettleCartApplicationTests {
 
 	@Test
 	void contextLoads() {
