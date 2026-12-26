@@ -1,4 +1,4 @@
-package com.java.settlecart.dto;
+package com.java.settlecart.dto.response;
 
 import java.time.Instant;
 
@@ -7,8 +7,7 @@ import java.time.Instant;
  * Carries data only — no routing, validation, or database logic.
  */
 public record HealthResponse(
-        String status,
-        String service,
-        Instant timestamp
-) {
+                String status,
+                String service,
+                Instant timestamp) {
 }

@@ -1,7 +1,8 @@
 package com.java.settlecart.exception;
 
 import com.java.settlecart.config.CorrelationIdFilter;
-import com.java.settlecart.dto.ApiErrorResponse;
+import com.java.settlecart.dto.response.ApiErrorResponse;
+
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
