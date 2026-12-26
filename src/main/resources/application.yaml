@@ -39,7 +39,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,loggers
   endpoint:
     health:
       show-details: always
@@ -49,3 +49,11 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# Human-readable console logs with MDC requestId (keeps Spring Boot's default colors & layout)
+# In production, switch to JSON via: logging.structured.format.console: ecs
+logging:
+  level:
+    com.java.settlecart: DEBUG # Shows all incoming API requests (and your own DEBUG logs) while learning
+  pattern:
+    level: "%5p [${spring.application.name:},%X{requestId:-}]"
