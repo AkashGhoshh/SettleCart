@@ -32,6 +32,11 @@ spring:
     uris:
       - http://localhost:9200
 
+jwt:
+  secret: ${JWT_SECRET:s6V/1UdT8znJTdI1v4XK/n11ZVtc0Rd0Bv4/w1+uXBM=}
+  access-token-expiration-seconds: 900       # 15 minutes
+  refresh-token-expiration-seconds: 604800   # 7 days
+
 server:
   port: 8080
 
