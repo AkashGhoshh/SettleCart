@@ -7,7 +7,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "users", uniqueConstraints = @UniqueConstraint(name = "uk_users_email", columnNames = "email"))
+@Table(name = "users", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+        @UniqueConstraint(name = "uk_users_user_code", columnNames = "user_code")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,6 +21,9 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @Column(name = "user_code", nullable = false, updatable = false, length = 20)
+    private String userCode;
 
     @Column(nullable = false, length = 100)
     private String fullName;
@@ -45,5 +51,21 @@ public class User {
         if (this.email != null) {
             this.email = this.email.trim().toLowerCase();
         }
+        if (this.userCode == null) {
+            this.userCode = generateUserCode();
+        }
+    }
+
+    private String generateUserCode() {
+        String shortHex = UUID.randomUUID().toString()
+                .replace("-", "")
+                .substring(0, 8)
+                .toUpperCase();
+        String prefix = switch (this.role) {
+            case CUSTOMER -> "CUS";
+            case VENDOR -> "VEN";
+            case ADMIN -> "ADM";
+        };
+        return prefix + "-" + shortHex;
     }
 }

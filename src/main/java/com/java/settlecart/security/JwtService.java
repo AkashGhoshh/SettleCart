@@ -24,6 +24,7 @@ public class JwtService {
     public static final String CLAIM_TYPE = "type";
     public static final String TYPE_ACCESS = "access";
     public static final String TYPE_REFRESH = "refresh";
+    public static final String CLAIM_USER_CODE = "userCode";
 
     private final SecretKey signingKey;
 
@@ -43,6 +44,10 @@ public class JwtService {
 
     public String generateAccessToken(User user) {
         return buildToken(user, TYPE_ACCESS, accessTokenExpirationSeconds);
+    }
+
+    public String extractUserCode(Claims claims) {
+        return claims.get(CLAIM_USER_CODE, String.class);
     }
 
     public String generateRefreshToken(User user) {
@@ -78,6 +83,7 @@ public class JwtService {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(user.getId().toString())
+                .claim(CLAIM_USER_CODE, user.getUserCode())
                 .claim(CLAIM_EMAIL, user.getEmail())
                 .claim(CLAIM_ROLE, user.getRole().name())
                 .claim(CLAIM_TYPE, tokenType)

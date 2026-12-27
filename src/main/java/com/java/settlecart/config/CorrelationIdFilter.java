@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.java.settlecart.security.JwtAuthFilter;
+
 import java.io.IOException;
 import java.util.UUID;
 
@@ -67,10 +69,12 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
             logOutcome(request.getMethod(), fullPath, status, durationMs, failure);
             // Critical: Tomcat reuses threads, so leaving MDC dirty leaks requestId into
             // future requests
-            MDC.remove(MDC_KEY);
+            MDC.remove(MDC_KEY); // clears requestId
+            MDC.remove(JwtAuthFilter.MDC_USER_CODE); // clears userCode
         }
     }
 
+    // picks ERROR (crash / 5xx), WARN (4xx / > 500 ms), or DEBUG (fast 2xx/3xx)
     private void logOutcome(String method, String uri, int status, long durationMs, Exception failure) {
         String statusText = formatStatus(status);
         if (failure != null) {
@@ -87,6 +91,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
         }
     }
 
+    // turns 200 into "200 OK", 403 into "403 Forbidden".
     private String formatStatus(int status) {
         HttpStatus resolved = HttpStatus.resolve(status);
         return resolved != null
@@ -94,6 +99,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
                 : String.valueOf(status);
     }
 
+    // validates header or generates UUID.randomUUID()
     private String resolveRequestId(HttpServletRequest request) {
         String incoming = request.getHeader(REQUEST_ID_HEADER);
         if (incoming != null && !incoming.isBlank() && incoming.length() <= 64) {

@@ -61,4 +61,4 @@ logging:
   level:
     com.java.settlecart: DEBUG # Shows all incoming API requests (and your own DEBUG logs) while learning
   pattern:
-    level: "%5p [${spring.application.name:},%X{requestId:-}]"
+    level: "%5p [${spring.application.name:},req=%X{requestId:-},user=%X{userCode:-anon}]"

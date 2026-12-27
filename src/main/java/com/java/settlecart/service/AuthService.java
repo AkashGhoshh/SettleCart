@@ -11,6 +11,7 @@ import com.java.settlecart.entity.Wallet;
 import com.java.settlecart.repository.jpa.UserRepository;
 import com.java.settlecart.repository.jpa.WalletRepository;
 import com.java.settlecart.security.JwtService;
+import com.java.settlecart.security.JwtAuthFilter;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.MDC;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -60,6 +62,7 @@ public class AuthService {
                 .currency("INR")
                 .build();
         walletRepository.save(wallet);
+        MDC.put(JwtAuthFilter.MDC_USER_CODE, user.getUserCode());
 
         log.info("Registered new userId={} role={}", user.getId(), user.getRole());
         return issueTokens(user);
@@ -78,6 +81,7 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Invalid email or password");
         }
+        MDC.put(JwtAuthFilter.MDC_USER_CODE, user.getUserCode());
 
         log.info("User logged in userId={} role={}", user.getId(), user.getRole());
         return issueTokens(user);
@@ -104,6 +108,7 @@ public class AuthService {
         if (!user.isEnabled()) {
             throw new IllegalArgumentException("Account is disabled");
         }
+        MDC.put(JwtAuthFilter.MDC_USER_CODE, user.getUserCode());
 
         log.debug("Refreshed tokens for userId={}", user.getId());
         return issueTokens(user);

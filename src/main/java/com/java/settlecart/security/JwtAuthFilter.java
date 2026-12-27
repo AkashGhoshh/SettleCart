@@ -20,6 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import org.slf4j.MDC;
 
 @Slf4j
 @Component
@@ -27,6 +28,7 @@ import java.util.UUID;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
+    public static final String MDC_USER_CODE = "userCode";
 
     private final JwtService jwtService;
 
@@ -51,6 +53,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String tokenType = claims.get(JwtService.CLAIM_TYPE, String.class);
 
                 if (JwtService.TYPE_ACCESS.equals(tokenType)) {
+                    String userCode = jwtService.extractUserCode(claims);
+                    if (userCode != null && !userCode.isBlank()) {
+                        MDC.put(MDC_USER_CODE, userCode);
+                    }
                     UUID userId = jwtService.extractUserId(claims);
                     Role role = jwtService.extractRole(claims);
 
@@ -61,7 +67,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                             new WebAuthenticationDetailsSource().buildDetails(request));
 
                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                    log.trace("Authenticated request for userId={} role={}", userId, role);
+                    log.trace("Authenticated request for userCode={} userId={} role={}", userCode, userId, role);
                 } else {
                     log.warn("Rejected non-access token (type={}) on {}", tokenType, request.getRequestURI());
                 }

@@ -20,6 +20,7 @@ class JwtServiceTest {
     private User sampleUser() {
         return User.builder()
                 .id(UUID.randomUUID())
+                .userCode("VEN-1234ABCD")
                 .fullName("Test User")
                 .email("test@settlecart.com")
                 .passwordHash("hashed")
@@ -35,6 +36,7 @@ class JwtServiceTest {
         assertTrue(jwtService.isValidOfType(token, JwtService.TYPE_ACCESS));
         Claims claims = jwtService.parseAndValidate(token);
         assertEquals(user.getId(), jwtService.extractUserId(claims));
+        assertEquals("VEN-1234ABCD", jwtService.extractUserCode(claims));
         assertEquals(Role.VENDOR, jwtService.extractRole(claims));
     }
 
