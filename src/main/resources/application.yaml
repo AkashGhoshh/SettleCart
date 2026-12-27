@@ -10,11 +10,16 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update # Learning only — swap for Flyway in production
+      ddl-auto: validate # Flyway owns schema changes; Hibernate only validates
     show-sql: true
     properties:
       hibernate:
         format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true  # Treats existing pre-Flyway DB as baseline version 1
+    baseline-version: 1        # Skips V1 on your existing DB and runs only V2!
 
   # 2. MongoDB (Spring Boot 4 uses spring.mongodb.*)
   mongodb:
@@ -61,4 +66,4 @@ logging:
   level:
     com.java.settlecart: DEBUG # Shows all incoming API requests (and your own DEBUG logs) while learning
   pattern:
-    level: "%5p [${spring.application.name:},req=%X{requestId:-},user=%X{userCode:-anon}]"
+    level: "%5p [${spring.application.name:}%replace(,%X{requestId:-}){'^,$',''}%replace(,%X{userCode:-}){'^,$',''}]"
