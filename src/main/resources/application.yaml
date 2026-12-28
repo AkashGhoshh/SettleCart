@@ -2,11 +2,15 @@ spring:
   application:
     name: SettleCart
 
+  # Loads local .env (ignored by Git); "optional:" allows prod to inject real env vars instead
+  config:
+    import: optional:file:.env[.properties]
+
   # 1. PostgreSQL (ACID data: users, wallets, ledger, orders, inventory)
   datasource:
-    url: jdbc:postgresql://localhost:5432/settlecart
-    username: settlecart
-    password: settlecart_dev_password
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -23,24 +27,24 @@ spring:
 
   # 2. MongoDB (Spring Boot 4 uses spring.mongodb.*)
   mongodb:
-    uri: mongodb://localhost:27017/settlecart_catalog
+    uri: ${MONGODB_URI}
 
   # 3. Redis (Carts, cache-aside, rate limits, idempotency)
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
       timeout: 5s
 
   # 4. Elasticsearch (Fuzzy search & autocomplete)
   elasticsearch:
     uris:
-      - http://localhost:9200
+      - ${ELASTICSEARCH_URI}
 
 jwt:
-  secret: ${JWT_SECRET:s6V/1UdT8znJTdI1v4XK/n11ZVtc0Rd0Bv4/w1+uXBM=}
-  access-token-expiration-seconds: 900       # 15 minutes
-  refresh-token-expiration-seconds: 604800   # 7 days
+  secret: ${JWT_SECRET}
+  access-token-expiration-seconds: ${JWT_ACCESS_EXPIRATION_SECONDS:900}
+  refresh-token-expiration-seconds: ${JWT_REFRESH_EXPIRATION_SECONDS:604800}
 
 server:
   port: 8080
