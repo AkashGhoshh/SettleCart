@@ -39,8 +39,8 @@ public class AuthService {
         String email = normalizeEmail(request.email());
         Role role = request.role() != null ? request.role() : Role.CUSTOMER;
 
-        if (role == Role.ADMIN) {
-            throw new IllegalArgumentException("Cannot self-register as ADMIN");
+        if (role == Role.ADMIN || role == Role.SUPER_ADMIN) {
+            throw new IllegalArgumentException("Cannot self-register with privileged role");
         }
         if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Email is already registered");

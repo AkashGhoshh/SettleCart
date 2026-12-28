@@ -65,6 +65,7 @@ public class User {
             case CUSTOMER -> "CUS";
             case VENDOR -> "VEN";
             case ADMIN -> "ADM";
+            case SUPER_ADMIN -> "SUP";
         };
         return prefix + "-" + shortHex;
     }

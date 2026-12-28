@@ -7,5 +7,6 @@ package com.java.settlecart.entity;
 public enum Role {
     CUSTOMER,
     VENDOR,
-    ADMIN
+    ADMIN,
+    SUPER_ADMIN
 }
