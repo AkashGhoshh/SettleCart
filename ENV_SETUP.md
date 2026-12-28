@@ -26,9 +26,9 @@
 |---|---|---|
 | `JWT_ACCESS_EXPIRATION_SECONDS` | `900` (15 min) | Lifetime of access JWTs |
 | `JWT_REFRESH_EXPIRATION_SECONDS` | `604800` (7 days) | Lifetime of refresh JWTs |
-| `BOOTSTRAP_ADMIN_EMAIL` | *(empty)* | Used only on first boot to create the initial `ADMIN` account |
-| `BOOTSTRAP_ADMIN_PASSWORD` | *(empty)* | Strong password (12–72 chars) for the initial `ADMIN` account |
-| `BOOTSTRAP_ADMIN_NAME` | `Platform Admin` | Display name for the initial `ADMIN` account |
+| `BOOTSTRAP_SUPER_ADMIN_EMAIL` | *(empty)* | Used only on first boot to create the single initial `SUPER_ADMIN` account |
+| `BOOTSTRAP_SUPER_ADMIN_PASSWORD` | *(empty)* | Strong password (12–72 bytes UTF-8) for the single initial `SUPER_ADMIN` account |
+| `BOOTSTRAP_SUPER_ADMIN_NAME` | `Super Admin` | Display name for the single initial `SUPER_ADMIN` account |
 
 ---
 
@@ -50,4 +50,4 @@
 1. **Never commit `.env`** — verify `git status` never lists it.
 2. **Rotate secrets immediately** if one is ever accidentally pushed to Git (deleting it in a later commit does **not** remove it from Git history).
 3. **Never reuse dev secrets in production.**
-4. **Clear `BOOTSTRAP_ADMIN_PASSWORD`** after the initial `ADMIN` account is created.
+4. **Clear `BOOTSTRAP_SUPER_ADMIN_PASSWORD`** after the single initial `SUPER_ADMIN` account is created.
